@@ -20,14 +20,15 @@
   stroke-width: 1;
 }
 
-.reveal {
+/* only hidden when JS is running, so the pre-rendered page is readable without it */
+.js .reveal {
   opacity: 0;
   transform: translateY(18px);
   transition:
     opacity 0.9s ease,
     transform 0.9s ease;
 }
-.reveal.is-visible {
+.js .reveal.is-visible {
   opacity: 1;
   transform: none;
 }
@@ -209,6 +210,7 @@
   height: 100%;
   border-radius: inherit;
   object-fit: cover;
+  object-position: 50% 20%;
 }
 .portrait__monogram {
   display: grid;
@@ -508,12 +510,39 @@
 }
 
 /* gallery */
+/* featured: the best pictures, shown large */
+.featured {
+  max-width: 1100px;
+  margin: 0 auto clamp(2rem, 5vw, 3.5rem);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: clamp(1rem, 2.5vw, 1.8rem);
+}
+.tile--large .tile__btn {
+  aspect-ratio: 4 / 5;
+}
+.tile--large .tile__btn img {
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+/* masonry of all remaining photos, natural proportions */
 .gallery {
   max-width: 1100px;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: clamp(1rem, 2.5vw, 1.6rem);
+  columns: 4 220px;
+  column-gap: clamp(0.75rem, 2vw, 1.2rem);
+}
+.gallery .tile {
+  break-inside: avoid;
+  margin-bottom: clamp(0.75rem, 2vw, 1.2rem);
+}
+.gallery--placeholder {
+  columns: 3 240px;
+}
+.gallery--placeholder .tile {
+  aspect-ratio: 4 / 3;
 }
 .tile {
   margin: 0;
@@ -521,7 +550,6 @@
 .tile__btn {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
   padding: 0;
   border: 0;
   border-radius: 12px;
@@ -530,21 +558,18 @@
   cursor: zoom-in;
   box-shadow: var(--shadow);
 }
-.tile__btn:disabled {
-  cursor: default;
-}
 .tile__btn img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   transition: transform 0.7s ease;
 }
-.tile__btn:not(:disabled):hover img {
-  transform: scale(1.05);
+.tile__btn:hover img {
+  transform: scale(1.04);
 }
 .tile__placeholder {
   width: 100%;
   height: 100%;
+  border-radius: 12px;
   display: grid;
   place-content: center;
   gap: 0.4rem;
@@ -605,6 +630,15 @@
   font-style: italic;
   font-size: 1.2rem;
   color: #e9dfcf;
+}
+.lightbox__count {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  opacity: 0.55;
 }
 .lightbox button {
   background: none;

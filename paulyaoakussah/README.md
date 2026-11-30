@@ -1,75 +1,37 @@
-# React + TypeScript + Vite
+# Paul Yao Akussah — Tribute Website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A single-page memorial site (React + Vite), pre-rendered to static HTML for search engines.
 
-Currently, two official plugins are available:
+## Editing
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| What | Where |
+| --- | --- |
+| Name, dates, life story, timeline, tributes, services, contact email, site URL | `src/content.ts` |
+| Photo captions, which photo is the main portrait, which are featured | `src/photos.json` |
 
-## React Compiler
+In `src/photos.json`, set `"portrait": true` on exactly one photo and `"featured": true` on the best few (shown large). Re-order entries to change the gallery order.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Photos
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Original, full-size pictures live in `photos-raw/` (not committed to git). To add or replace photos:
 
 ```
+npm run photos
+```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+This resizes everything to WebP, strips EXIF/GPS location data, skips duplicates, names files `paul-yao-akussah-NN.webp` and rebuilds `src/photos.json` (keeping your captions and flags).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Develop / build
 
 ```
+npm run dev       # local preview while editing
+npm run build     # production build in dist/ (pre-rendered HTML + sitemap.xml + robots.txt)
+npm run preview   # serve the production build locally
+```
+
+## Getting found on Google
+
+1. Set `site.url` in `src/content.ts` to the real address, then `npm run build`.
+2. Deploy the `dist/` folder (Netlify, Vercel, Cloudflare Pages, GitHub Pages…).
+3. Add the site in [Google Search Console](https://search.google.com/search-console), verify ownership, and submit `https://<your-domain>/sitemap.xml`.
+4. Share the link (WhatsApp, Facebook, church/family groups) — links from other sites help it rank for his name.

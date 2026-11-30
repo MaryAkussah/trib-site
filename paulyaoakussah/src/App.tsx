@@ -1,15 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   person,
   lifeStory,
   timeline,
   gallery,
+  featuredPhotos,
+  portraitPhoto,
+  altFor,
   tributes,
   services,
   memoryEmail,
   footerNote,
   type Photo,
 } from './content'
+
+/** Every photo in viewing order — used by the full-screen viewer. */
+const viewerPhotos: Photo[] = [...(portraitPhoto ? [portraitPhoto] : []), ...featuredPhotos, ...gallery]
 import './App.css'
 
 const NAV = [
@@ -28,23 +34,27 @@ const initials = person.fullName
 /** Adds `.is-visible` to `.reveal` elements as they scroll into view. */
 function useReveal() {
   useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>('.reveal')
-    if (!('IntersectionObserver' in window)) {
-      els.forEach((el) => el.classList.add('is-visible'))
-      return
+    // Plain scroll check (no IntersectionObserver) so content can never get stuck hidden.
+    let pending = Array.from(document.querySelectorAll<HTMLElement>('.reveal:not(.is-visible)'))
+    const check = () => {
+      const limit = window.innerHeight * 0.92
+      pending = pending.filter((el) => {
+        if (el.getBoundingClientRect().top < limit) {
+          el.classList.add('is-visible')
+          return false
+        }
+        return true
+      })
+      if (pending.length === 0) remove()
     }
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('is-visible')
-            io.unobserve(e.target)
-          }
-        }),
-      { threshold: 0.12 },
-    )
-    els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
+    const remove = () => {
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    check()
+    return remove
   }, [])
 }
 
@@ -79,26 +89,51 @@ function SectionHead({ eyebrow, title }: { eyebrow: string; title: string }) {
   )
 }
 
-function PhotoTile({ photo, onOpen }: { photo: Photo; onOpen: () => void }) {
+function PhotoTile({
+  photo,
+  index,
+  onOpen,
+  large = false,
+}: {
+  photo: Photo
+  index: number
+  onOpen: (p: Photo) => void
+  large?: boolean
+}) {
   return (
-    <figure className="tile reveal">
-      <button type="button" className="tile__btn" onClick={onOpen} disabled={!photo.src}>
-        {photo.src ? (
-          <img src={photo.src} alt={photo.caption} loading="lazy" />
-        ) : (
-          <span className="tile__placeholder">
-            <span>{initials}</span>
-            <small>Photo coming soon</small>
-          </span>
-        )}
+    <figure className={`tile reveal ${large ? 'tile--large' : ''}`}>
+      <button type="button" className="tile__btn" onClick={() => onOpen(photo)} aria-label="View larger">
+        <img
+          src={large ? photo.src : photo.thumb}
+          alt={altFor(photo, index)}
+          width={photo.width}
+          height={photo.height}
+          loading="lazy"
+          decoding="async"
+        />
       </button>
-      <figcaption>{photo.caption}</figcaption>
+      {photo.caption && <figcaption>{photo.caption}</figcaption>}
     </figure>
   )
 }
 
+function PlaceholderTiles() {
+  return (
+    <div className="gallery gallery--placeholder">
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} className="tile reveal">
+          <span className="tile__placeholder">
+            <span>{initials}</span>
+            <small>Photo coming soon</small>
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (d: number) => void }) {
-  const photo = gallery[index]
+  const photo = viewerPhotos[index]
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -114,7 +149,7 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => vo
   }, [onClose, onStep])
 
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={photo.caption} onClick={onClose}>
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={onClose}>
       <button type="button" className="lightbox__close" aria-label="Close" onClick={onClose}>
         ×
       </button>
@@ -130,8 +165,13 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => vo
         ‹
       </button>
       <figure onClick={(e) => e.stopPropagation()}>
-        <img src={photo.src} alt={photo.caption} />
-        <figcaption>{photo.caption}</figcaption>
+        <img src={photo.src} alt={altFor(photo, index)} />
+        <figcaption>
+          {photo.caption}
+          <span className="lightbox__count">
+            {index + 1} / {viewerPhotos.length}
+          </span>
+        </figcaption>
       </figure>
       <button
         type="button"
@@ -161,13 +201,12 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const withPhotos = gallery.map((p, i) => (p.src ? i : -1)).filter((i) => i >= 0)
-  const step = (d: number) =>
-    setLightbox((cur) => {
-      if (cur === null || withPhotos.length === 0) return cur
-      const pos = withPhotos.indexOf(cur)
-      return withPhotos[(pos + d + withPhotos.length) % withPhotos.length]
-    })
+  const open = (p: Photo) => setLightbox(viewerPhotos.indexOf(p))
+  const step = useCallback(
+    (d: number) => setLightbox((cur) => (cur === null ? cur : (cur + d + viewerPhotos.length) % viewerPhotos.length)),
+    [],
+  )
+  const close = useCallback(() => setLightbox(null), [])
 
   return (
     <>
@@ -201,8 +240,14 @@ export default function App() {
         <div className="hero__inner">
           <p className="eyebrow hero__eyebrow">In loving memory of</p>
           <div className="portrait">
-            {person.portrait ? (
-              <img src={person.portrait} alt={`Portrait of ${person.fullName}`} />
+            {portraitPhoto ? (
+              <img
+                src={portraitPhoto.src}
+                alt={`Portrait of ${person.fullName}`}
+                width={portraitPhoto.width}
+                height={portraitPhoto.height}
+                fetchPriority="high"
+              />
             ) : (
               <span className="portrait__monogram">{initials}</span>
             )}
@@ -264,11 +309,21 @@ export default function App() {
         {/* ── GALLERY ────────────────────────────────────── */}
         <section id="gallery" className="section">
           <SectionHead eyebrow="Cherished moments" title="Gallery" />
-          <div className="gallery">
-            {gallery.map((p, i) => (
-              <PhotoTile key={i} photo={p} onOpen={() => setLightbox(i)} />
-            ))}
-          </div>
+          {viewerPhotos.length === 0 && <PlaceholderTiles />}
+          {featuredPhotos.length > 0 && (
+            <div className="featured">
+              {featuredPhotos.map((p, i) => (
+                <PhotoTile key={p.id} photo={p} index={i} onOpen={open} large />
+              ))}
+            </div>
+          )}
+          {gallery.length > 0 && (
+            <div className="gallery">
+              {gallery.map((p, i) => (
+                <PhotoTile key={p.id} photo={p} index={featuredPhotos.length + i} onOpen={open} />
+              ))}
+            </div>
+          )}
         </section>
 
         {/* ── TRIBUTES ───────────────────────────────────── */}
@@ -353,9 +408,7 @@ export default function App() {
         <p className="footer__rip">Rest in perfect peace</p>
       </footer>
 
-      {lightbox !== null && gallery[lightbox]?.src && (
-        <Lightbox index={lightbox} onClose={() => setLightbox(null)} onStep={step} />
-      )}
+      {lightbox !== null && lightbox >= 0 && <Lightbox index={lightbox} onClose={close} onStep={step} />}
     </>
   )
 }
