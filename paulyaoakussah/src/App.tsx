@@ -1,35 +1,41 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState, type CSSProperties } from 'react'
 import {
   person,
   lifeStory,
   timeline,
-  gallery,
+  allPhotos,
   featuredPhotos,
   portraitPhoto,
   altFor,
   tributes,
   services,
   memoryEmail,
-  footerNote,
+  farewell,
   type Photo,
 } from './content'
-
-/** Every photo in viewing order — used by the full-screen viewer. */
-const viewerPhotos: Photo[] = [...(portraitPhoto ? [portraitPhoto] : []), ...featuredPhotos, ...gallery]
 import './App.css'
 
-const NAV = [
-  { id: 'life', label: 'His Life' },
-  { id: 'journey', label: 'Journey' },
-  { id: 'gallery', label: 'Gallery' },
-  { id: 'tributes', label: 'Tributes' },
-  { id: 'services', label: 'Services' },
-]
+export type Page = 'home' | 'gallery'
 
 const initials = person.fullName
   .split(' ')
   .map((w) => w[0])
   .join('')
+
+/** Home-page "Cherished Moments": the hero portrait plus the featured photos. */
+const homePhotos: Photo[] = [...(portraitPhoto ? [portraitPhoto] : []), ...featuredPhotos]
+
+function navFor(page: Page) {
+  const base = page === 'home' ? '' : '/'
+  return [
+    { href: `${base}#life`, label: 'His Life', show: true },
+    { href: `${base}#journey`, label: 'Journey', show: timeline.length > 0 },
+    { href: `${base}#moments`, label: 'Moments', show: homePhotos.length > 0 },
+    { href: `${base}#tributes`, label: 'Tributes', show: tributes.length > 0 },
+    { href: `${base}#services`, label: 'Services', show: services.length > 0 },
+    { href: '/gallery', label: 'Gallery', show: allPhotos.length > 0 },
+  ].filter((n) => n.show)
+}
 
 /** Adds `.is-visible` to `.reveal` elements as they scroll into view. */
 function useReveal() {
@@ -56,6 +62,33 @@ function useReveal() {
     check()
     return remove
   }, [])
+}
+
+/** Animation delay for `.bounce-in` / bouncy letters. */
+const delayStyle = (s: number) => ({ '--d': `${s}s` }) as CSSProperties
+
+/** Name whose letters drop in one by one with a springy bounce. */
+function BouncyName({ name, delay }: { name: string; delay: number }) {
+  let i = 0
+  return (
+    <h1 className="bouncy-name" aria-label={name}>
+      {name.split(' ').map((word, w) => (
+        <Fragment key={w}>
+          {w > 0 && ' '}
+          <span className="bouncy-name__word" aria-hidden="true">
+            {[...word].map((ch) => {
+              const d = delay + i++ * 0.045
+              return (
+                <span key={i} className="bouncy-name__char" style={delayStyle(d)}>
+                  {ch}
+                </span>
+              )
+            })}
+          </span>
+        </Fragment>
+      ))}
+    </h1>
+  )
 }
 
 function Candle() {
@@ -117,23 +150,18 @@ function PhotoTile({
   )
 }
 
-function PlaceholderTiles() {
-  return (
-    <div className="gallery gallery--placeholder">
-      {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="tile reveal">
-          <span className="tile__placeholder">
-            <span>{initials}</span>
-            <small>Photo coming soon</small>
-          </span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (d: number) => void }) {
-  const photo = viewerPhotos[index]
+function Lightbox({
+  photos,
+  index,
+  onClose,
+  onStep,
+}: {
+  photos: Photo[]
+  index: number
+  onClose: () => void
+  onStep: (d: number) => void
+}) {
+  const photo = photos[index]
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -169,7 +197,7 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => vo
         <figcaption>
           {photo.caption}
           <span className="lightbox__count">
-            {index + 1} / {viewerPhotos.length}
+            {index + 1} / {photos.length}
           </span>
         </figcaption>
       </figure>
@@ -188,11 +216,23 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => vo
   )
 }
 
-export default function App() {
-  useReveal()
+/** Full-screen photo viewer state for a given list of photos. */
+function useViewer(photos: Photo[]) {
+  const [index, setIndex] = useState<number | null>(null)
+  const open = (p: Photo) => setIndex(photos.indexOf(p))
+  const step = useCallback(
+    (d: number) => setIndex((cur) => (cur === null ? cur : (cur + d + photos.length) % photos.length)),
+    [photos.length],
+  )
+  const close = useCallback(() => setIndex(null), [])
+  const viewer =
+    index !== null && index >= 0 ? <Lightbox photos={photos} index={index} onClose={close} onStep={step} /> : null
+  return { open, viewer }
+}
+
+function Nav({ page }: { page: Page }) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [lightbox, setLightbox] = useState<number | null>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -201,66 +241,130 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const open = (p: Photo) => setLightbox(viewerPhotos.indexOf(p))
-  const step = useCallback(
-    (d: number) => setLightbox((cur) => (cur === null ? cur : (cur + d + viewerPhotos.length) % viewerPhotos.length)),
-    [],
+  return (
+    <nav className={`nav ${scrolled ? 'nav--solid' : ''}`} aria-label="Main">
+      <a href={page === 'home' ? '#top' : '/'} className="nav__brand">
+        {person.fullName}
+      </a>
+      <button
+        type="button"
+        className="nav__toggle"
+        aria-expanded={menuOpen}
+        aria-controls="nav-links"
+        onClick={() => setMenuOpen((o) => !o)}
+      >
+        <span className="sr-only">Menu</span>
+        <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
+      </button>
+      <ul id="nav-links" className={menuOpen ? 'is-open' : ''}>
+        {navFor(page).map((n) => (
+          <li key={n.href}>
+            <a
+              href={n.href}
+              aria-current={page === 'gallery' && n.href === '/gallery' ? 'page' : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
+              {n.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
-  const close = useCallback(() => setLightbox(null), [])
+}
+
+function Footer() {
+  return (
+    <footer className="footer">
+      <div className="kente kente--thin" aria-hidden="true" />
+      <p className="footer__name">{person.fullName}</p>
+      <p className="footer__dates">
+        {person.born} &nbsp;·&nbsp; {person.passed}
+      </p>
+      <p className="footer__note" lang="ee">
+        {farewell.ewe}
+      </p>
+      <p className="footer__note footer__note--en">{farewell.english}</p>
+      <p className="footer__rip">Rest in perfect peace</p>
+      <p className="footer__credit">
+        Developed by{' '}
+        <a href="https://mary-immaculata-akussah-portfolio.vercel.app" target="_blank" rel="noopener">
+          M.I.A
+        </a>
+      </p>
+    </footer>
+  )
+}
+
+/* ───────────────────────── HOME ───────────────────────── */
+
+function Home() {
+  const { open, viewer } = useViewer(homePhotos)
+  const portrait = portraitPhoto
 
   return (
     <>
-      <nav className={`nav ${scrolled ? 'nav--solid' : ''}`} aria-label="Sections">
-        <a href="#top" className="nav__brand">
-          {person.fullName}
-        </a>
-        <button
-          type="button"
-          className="nav__toggle"
-          aria-expanded={menuOpen}
-          aria-controls="nav-links"
-          onClick={() => setMenuOpen((o) => !o)}
-        >
-          <span className="sr-only">Menu</span>
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
-        </button>
-        <ul id="nav-links" className={menuOpen ? 'is-open' : ''}>
-          {NAV.map((n) => (
-            <li key={n.id}>
-              <a href={`#${n.id}`} onClick={() => setMenuOpen(false)}>
-                {n.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {/* ── HERO ─────────────────────────────────────────── */}
-      <header id="top" className="hero">
-        <div className="hero__inner">
-          <p className="eyebrow hero__eyebrow">In loving memory of</p>
-          <div className="portrait">
-            {portraitPhoto ? (
-              <img
-                src={portraitPhoto.src}
-                alt={`Portrait of ${person.fullName}`}
-                width={portraitPhoto.width}
-                height={portraitPhoto.height}
-                fetchPriority="high"
-              />
-            ) : (
-              <span className="portrait__monogram">{initials}</span>
-            )}
+      <header id="top" className={`hero ${portrait ? 'hero--photo' : ''}`}>
+        {portrait && (
+          <div className="hero__bg">
+            <img
+              src={portrait.src}
+              alt={`${person.fullName} (${person.nickname})`}
+              width={portrait.width}
+              height={portrait.height}
+              fetchPriority="high"
+              decoding="async"
+            />
           </div>
-          <h1>{person.fullName}</h1>
-          <p className="hero__dates">
+        )}
+        <div className="hero__shade" aria-hidden="true" />
+        <div className="hero__inner">
+          <p className="eyebrow hero__eyebrow bounce-in" style={delayStyle(0.1)}>
+            In loving memory of
+          </p>
+          {!portrait && (
+            <div className="portrait">
+              <span className="portrait__monogram">{initials}</span>
+            </div>
+          )}
+          <BouncyName name={person.fullName} delay={0.35} />
+          <p className="hero__dates bounce-in" style={delayStyle(1.2)}>
             <span>{person.born}</span>
             <span className="hero__dash" aria-hidden="true" />
             <span>{person.passed}</span>
           </p>
-          <p className="hero__epithet">{person.epithet}</p>
-          <Candle />
-          <a href="#life" className="hero__scroll">
+          <p className="hero__nickname bounce-in" style={delayStyle(1.4)}>
+            <span className="hero__nickname-label">Fondly known as</span>
+            <span className="hero__nickname-list">
+              {person.nicknames.map((n, i) => (
+                <Fragment key={n}>
+                  {i > 0 && (
+                    <span className="hero__nickname-sep" aria-hidden="true">
+                      {' · '}
+                    </span>
+                  )}
+                  <em>“{n}”</em>
+                </Fragment>
+              ))}
+            </span>
+          </p>
+          <p className="hero__epithet bounce-in" style={delayStyle(1.6)}>
+            {person.epithet}
+          </p>
+          <div className="bounce-in hero__candle" style={delayStyle(1.85)}>
+            <Candle />
+          </div>
+          {portrait && (
+            <button
+              type="button"
+              className="hero__view bounce-in"
+              style={delayStyle(2)}
+              onClick={() => open(portrait)}
+            >
+              View photo
+            </button>
+          )}
+          <a href="#life" className="hero__scroll bounce-in" style={delayStyle(2.1)}>
             Celebrate his life
             <span aria-hidden="true">↓</span>
           </a>
@@ -269,7 +373,6 @@ export default function App() {
       </header>
 
       <main>
-        {/* ── QUOTE ──────────────────────────────────────── */}
         <section className="quote reveal">
           <blockquote>
             <p>“{person.quote.text}”</p>
@@ -277,110 +380,112 @@ export default function App() {
           </blockquote>
         </section>
 
-        {/* ── LIFE STORY ─────────────────────────────────── */}
         <section id="life" className="section">
           <SectionHead eyebrow="Biography" title="A Life Well Lived" />
           <div className="story">
-            {lifeStory.map((para, i) => (
-              <p key={i} className={`reveal ${i === 0 ? 'story__lead' : ''}`}>
-                {para}
-              </p>
+            {lifeStory.map((chapter, c) => (
+              <section key={chapter.heading} className="story__chapter">
+                <h3 className="reveal">{chapter.heading}</h3>
+                {chapter.paragraphs.map((para, i) => (
+                  <p key={i} className={`reveal ${c === 0 && i === 0 ? 'story__lead' : ''}`}>
+                    {para}
+                  </p>
+                ))}
+              </section>
             ))}
           </div>
         </section>
 
-        {/* ── TIMELINE ───────────────────────────────────── */}
-        <section id="journey" className="section section--tinted">
-          <SectionHead eyebrow="Milestones" title="His Journey" />
-          <ol className="timeline">
-            {timeline.map((m, i) => (
-              <li key={i} className="timeline__item reveal">
-                <span className="timeline__dot" aria-hidden="true" />
-                <div className="timeline__card">
-                  <span className="timeline__year">{m.year}</span>
-                  <h3>{m.title}</h3>
-                  <p>{m.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {timeline.length > 0 && (
+          <section id="journey" className="section section--tinted">
+            <SectionHead eyebrow="Milestones" title="His Journey" />
+            <ol className="timeline">
+              {timeline.map((m, i) => (
+                <li key={i} className="timeline__item reveal">
+                  <span className="timeline__dot" aria-hidden="true" />
+                  <div className="timeline__card">
+                    <span className="timeline__year">{m.year}</span>
+                    <h3>{m.title}</h3>
+                    <p>{m.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
-        {/* ── GALLERY ────────────────────────────────────── */}
-        <section id="gallery" className="section">
-          <SectionHead eyebrow="Cherished moments" title="Gallery" />
-          {viewerPhotos.length === 0 && <PlaceholderTiles />}
-          {featuredPhotos.length > 0 && (
+        {featuredPhotos.length > 0 && (
+          <section id="moments" className="section">
+            <SectionHead eyebrow="Remembering Paul" title="Cherished Moments" />
             <div className="featured">
               {featuredPhotos.map((p, i) => (
                 <PhotoTile key={p.id} photo={p} index={i} onOpen={open} large />
               ))}
             </div>
-          )}
-          {gallery.length > 0 && (
-            <div className="gallery">
-              {gallery.map((p, i) => (
-                <PhotoTile key={p.id} photo={p} index={featuredPhotos.length + i} onOpen={open} />
+            <div className="moments__more reveal">
+              <a className="btn" href="/gallery">
+                View all {allPhotos.length} photos
+              </a>
+            </div>
+          </section>
+        )}
+
+        {tributes.length > 0 && (
+          <section id="tributes" className="section section--tinted">
+            <SectionHead eyebrow="Words from the heart" title="Tributes" />
+            <div className="tributes">
+              {tributes.map((t, i) => (
+                <article key={i} className="tribute reveal">
+                  <span className="tribute__mark" aria-hidden="true">
+                    “
+                  </span>
+                  <p className="tribute__msg">{t.message}</p>
+                  <footer>
+                    <strong>{t.from}</strong>
+                    <span>{t.relation}</span>
+                  </footer>
+                </article>
               ))}
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
-        {/* ── TRIBUTES ───────────────────────────────────── */}
-        <section id="tributes" className="section section--tinted">
-          <SectionHead eyebrow="Words from the heart" title="Tributes" />
-          <div className="tributes">
-            {tributes.map((t, i) => (
-              <article key={i} className="tribute reveal">
-                <span className="tribute__mark" aria-hidden="true">
-                  “
-                </span>
-                <p className="tribute__msg">{t.message}</p>
-                <footer>
-                  <strong>{t.from}</strong>
-                  <span>{t.relation}</span>
-                </footer>
-              </article>
-            ))}
-          </div>
-        </section>
+        {services.length > 0 && (
+          <section id="services" className="section">
+            <SectionHead eyebrow="Services" title="Order of Services" />
+            <div className="services">
+              {services.map((s, i) => (
+                <article key={i} className="service reveal">
+                  <h3>{s.title}</h3>
+                  <dl>
+                    <div>
+                      <dt>Date</dt>
+                      <dd>{s.date}</dd>
+                    </div>
+                    <div>
+                      <dt>Time</dt>
+                      <dd>{s.time}</dd>
+                    </div>
+                    <div>
+                      <dt>Venue</dt>
+                      <dd>
+                        {s.venue}
+                        <br />
+                        <span className="muted">{s.address}</span>
+                      </dd>
+                    </div>
+                  </dl>
+                  {s.link && (
+                    <a className="btn btn--ghost" href={s.link.href} target="_blank" rel="noreferrer">
+                      {s.link.label}
+                    </a>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
-        {/* ── SERVICES ───────────────────────────────────── */}
-        <section id="services" className="section">
-          <SectionHead eyebrow="Funeral arrangements" title="Order of Services" />
-          <div className="services">
-            {services.map((s, i) => (
-              <article key={i} className="service reveal">
-                <h3>{s.title}</h3>
-                <dl>
-                  <div>
-                    <dt>Date</dt>
-                    <dd>{s.date}</dd>
-                  </div>
-                  <div>
-                    <dt>Time</dt>
-                    <dd>{s.time}</dd>
-                  </div>
-                  <div>
-                    <dt>Venue</dt>
-                    <dd>
-                      {s.venue}
-                      <br />
-                      <span className="muted">{s.address}</span>
-                    </dd>
-                  </div>
-                </dl>
-                {s.link && (
-                  <a className="btn btn--ghost" href={s.link.href} target="_blank" rel="noreferrer">
-                    {s.link.label}
-                  </a>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* ── SHARE A MEMORY ─────────────────────────────── */}
         {memoryEmail && (
           <section className="share reveal">
             <h2>Share a Memory</h2>
@@ -397,18 +502,50 @@ export default function App() {
           </section>
         )}
       </main>
+      {viewer}
+    </>
+  )
+}
 
-      <footer className="footer">
-        <div className="kente kente--thin" aria-hidden="true" />
-        <p className="footer__name">{person.fullName}</p>
-        <p className="footer__dates">
-          {person.born} &nbsp;·&nbsp; {person.passed}
+/* ───────────────────────── GALLERY ───────────────────────── */
+
+function Gallery() {
+  const { open, viewer } = useViewer(allPhotos)
+
+  return (
+    <>
+      <header className="page-head">
+        <p className="eyebrow">In loving memory of {person.fullName}</p>
+        <h1>Photo Gallery</h1>
+        <p className="page-head__sub">
+          {person.born} — {person.passed} · {allPhotos.length} photos
         </p>
-        <p className="footer__note">{footerNote}</p>
-        <p className="footer__rip">Rest in perfect peace</p>
-      </footer>
+        <Ornament />
+      </header>
+      <main className="section section--gallery">
+        <div className="gallery">
+          {allPhotos.map((p, i) => (
+            <PhotoTile key={p.id} photo={p} index={i} onOpen={open} />
+          ))}
+        </div>
+        <div className="moments__more">
+          <a className="btn btn--ghost" href="/">
+            ← Back to his life story
+          </a>
+        </div>
+      </main>
+      {viewer}
+    </>
+  )
+}
 
-      {lightbox !== null && lightbox >= 0 && <Lightbox index={lightbox} onClose={close} onStep={step} />}
+export default function App({ page = 'home' }: { page?: Page }) {
+  useReveal()
+  return (
+    <>
+      <Nav page={page} />
+      {page === 'gallery' ? <Gallery /> : <Home />}
+      <Footer />
     </>
   )
 }

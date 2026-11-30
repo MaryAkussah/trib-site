@@ -1,19 +1,64 @@
 [
   {
-    "source": "IMG_20210814_122357.jpg",
-    "id": "paul-yao-akussah-01",
+    "source": "IMG_20211218_135506.jpg",
+    "id": "paul-yao-akussah-36",
     "width": 1200,
     "height": 1600,
-    "caption": "In traditional white attire",
+    "caption": "",
+    "featured": false,
+    "portrait": true
+  },
+  {
+    "source": "IMG_20220918_112443.jpg",
+    "id": "paul-yao-akussah-56",
+    "width": 1200,
+    "height": 1600,
+    "caption": "",
     "featured": true,
     "portrait": false
   },
   {
-    "source": "IMG_20211205_115918.jpg",
-    "id": "paul-yao-akussah-02",
+    "source": "IMG_20220918_112436.jpg",
+    "id": "paul-yao-akussah-55",
     "width": 1200,
     "height": 1600,
-    "caption": "Dressed for a special occasion",
+    "caption": "",
+    "featured": true,
+    "portrait": false
+  },
+  {
+    "source": "IMG_20211212_092922.jpg",
+    "id": "paul-yao-akussah-34",
+    "width": 1200,
+    "height": 1600,
+    "caption": "",
+    "featured": true,
+    "portrait": false
+  },
+  {
+    "source": "IMG_20210725_092001.jpg",
+    "id": "paul-yao-akussah-20",
+    "width": 1200,
+    "height": 1600,
+    "caption": "",
+    "featured": true,
+    "portrait": false
+  },
+  {
+    "source": "IMG_20210720_134651.jpg",
+    "id": "paul-yao-akussah-16",
+    "width": 1200,
+    "height": 1600,
+    "caption": "",
+    "featured": true,
+    "portrait": false
+  },
+  {
+    "source": "IMG_20210718_091202.jpg",
+    "id": "paul-yao-akussah-15",
+    "width": 1200,
+    "height": 1600,
+    "caption": "",
     "featured": true,
     "portrait": false
   },
@@ -22,8 +67,26 @@
     "id": "paul-yao-akussah-03",
     "width": 1200,
     "height": 1600,
-    "caption": "All in white",
+    "caption": "",
     "featured": true,
+    "portrait": false
+  },
+  {
+    "source": "IMG_20210814_122357.jpg",
+    "id": "paul-yao-akussah-01",
+    "width": 1200,
+    "height": 1600,
+    "caption": "",
+    "featured": false,
+    "portrait": false
+  },
+  {
+    "source": "IMG_20211205_115918.jpg",
+    "id": "paul-yao-akussah-02",
+    "width": 1200,
+    "height": 1600,
+    "caption": "",
+    "featured": false,
     "portrait": false
   },
   {
@@ -31,8 +94,8 @@
     "id": "paul-yao-akussah-04",
     "width": 1195,
     "height": 1600,
-    "caption": "In a traditional smock",
-    "featured": true,
+    "caption": "",
+    "featured": false,
     "portrait": false
   },
   {
@@ -40,8 +103,8 @@
     "id": "paul-yao-akussah-05",
     "width": 1200,
     "height": 1600,
-    "caption": "Smartly dressed in blue",
-    "featured": true,
+    "caption": "",
+    "featured": false,
     "portrait": false
   },
   {
@@ -49,8 +112,8 @@
     "id": "paul-yao-akussah-06",
     "width": 1200,
     "height": 1600,
-    "caption": "Bold in orange",
-    "featured": true,
+    "caption": "",
+    "featured": false,
     "portrait": false
   },
   {
@@ -126,24 +189,6 @@
     "portrait": false
   },
   {
-    "source": "IMG_20210718_091202.jpg",
-    "id": "paul-yao-akussah-15",
-    "width": 1200,
-    "height": 1600,
-    "caption": "",
-    "featured": false,
-    "portrait": false
-  },
-  {
-    "source": "IMG_20210720_134651.jpg",
-    "id": "paul-yao-akussah-16",
-    "width": 1200,
-    "height": 1600,
-    "caption": "",
-    "featured": false,
-    "portrait": false
-  },
-  {
     "source": "IMG_20210720_134702.jpg",
     "id": "paul-yao-akussah-17",
     "width": 1200,
@@ -164,15 +209,6 @@
   {
     "source": "IMG_20210720_134749.jpg",
     "id": "paul-yao-akussah-19",
-    "width": 1200,
-    "height": 1600,
-    "caption": "",
-    "featured": false,
-    "portrait": false
-  },
-  {
-    "source": "IMG_20210725_092001.jpg",
-    "id": "paul-yao-akussah-20",
     "width": 1200,
     "height": 1600,
     "caption": "",
@@ -297,26 +333,8 @@
     "portrait": false
   },
   {
-    "source": "IMG_20211212_092922.jpg",
-    "id": "paul-yao-akussah-34",
-    "width": 1200,
-    "height": 1600,
-    "caption": "",
-    "featured": false,
-    "portrait": false
-  },
-  {
     "source": "IMG_20211218_135504.jpg",
     "id": "paul-yao-akussah-35",
-    "width": 1200,
-    "height": 1600,
-    "caption": "",
-    "featured": false,
-    "portrait": false
-  },
-  {
-    "source": "IMG_20211218_135506.jpg",
-    "id": "paul-yao-akussah-36",
     "width": 1200,
     "height": 1600,
     "caption": "",
@@ -474,29 +492,11 @@
     "height": 1600,
     "caption": "",
     "featured": false,
-    "portrait": true
+    "portrait": false
   },
   {
     "source": "IMG_20220918_112435.jpg",
     "id": "paul-yao-akussah-54",
-    "width": 1200,
-    "height": 1600,
-    "caption": "",
-    "featured": false,
-    "portrait": false
-  },
-  {
-    "source": "IMG_20220918_112436.jpg",
-    "id": "paul-yao-akussah-55",
-    "width": 1200,
-    "height": 1600,
-    "caption": "",
-    "featured": false,
-    "portrait": false
-  },
-  {
-    "source": "IMG_20220918_112443.jpg",
-    "id": "paul-yao-akussah-56",
     "width": 1200,
     "height": 1600,
     "caption": "",

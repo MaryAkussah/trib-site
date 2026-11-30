@@ -1,17 +1,18 @@
+/* Warm brown theme — used for everyone, regardless of device light/dark setting. */
 :root {
-  --bg: #faf6ef;
-  --bg-tint: #f2ebdf;
-  --surface: #fffdf9;
-  --ink: #2b2420;
-  --ink-soft: #5e534b;
-  --muted: #8a7e73;
-  --line: #e4d9c8;
-  --gold: #a37a2c;
-  --gold-soft: #c9a55c;
-  --gold-wash: rgba(163, 122, 44, 0.1);
-  --hero-bg: #1d1814;
+  --bg: #1a1511;
+  --bg-tint: #221b16;
+  --surface: #2a221c;
+  --ink: #f1e9dc;
+  --ink-soft: #cdbfad;
+  --muted: #9a8c7d;
+  --line: #3e342b;
+  --gold: #d2ae68;
+  --gold-soft: #b8924a;
+  --gold-wash: rgba(210, 174, 104, 0.1);
+  --hero-bg: #120e0b;
   --hero-ink: #f6efe2;
-  --shadow: 0 1px 2px rgba(43, 36, 32, 0.04), 0 8px 24px -8px rgba(43, 36, 32, 0.12);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px -10px rgba(0, 0, 0, 0.6);
 
   /* kente-inspired stripe colours */
   --k-gold: #d4a62a;
@@ -22,30 +23,12 @@
   --serif: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
   --sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
 
-  color-scheme: light;
+  color-scheme: dark;
   font: 17px/1.7 var(--sans);
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #15120f;
-    --bg-tint: #1c1814;
-    --surface: #221d18;
-    --ink: #efe7da;
-    --ink-soft: #c4b8a8;
-    --muted: #92867a;
-    --line: #3a322a;
-    --gold: #d2ae68;
-    --gold-soft: #b8924a;
-    --gold-wash: rgba(210, 174, 104, 0.1);
-    --hero-bg: #0f0c0a;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px -10px rgba(0, 0, 0, 0.6);
-    color-scheme: dark;
-  }
 }
 
 *,

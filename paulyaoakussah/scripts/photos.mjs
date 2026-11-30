@@ -47,6 +47,16 @@ mkdirSync(OUT, { recursive: true })
 
 const seen = new Set()
 const manifest = []
+// Photo numbers stay fixed: a known source keeps its id, new photos get the next free number.
+const usedIds = new Set(previous.filter((p) => files.includes(p.source)).map((p) => p.id))
+let next = 0
+const nextId = () => {
+  let id
+  do id = `${SLUG}-${String(++next).padStart(2, '0')}`
+  while (usedIds.has(id))
+  usedIds.add(id)
+  return id
+}
 let n = 0
 
 for (const source of ordered) {
@@ -60,7 +70,7 @@ for (const source of ordered) {
 
   try {
     n += 1
-    const id = `${SLUG}-${String(n).padStart(2, '0')}`
+    const id = prevBySource.get(source)?.id ?? nextId()
     const full = vips.Image.thumbnailBuffer(buf, 1600, { height: 1600, size: 'down' })
     writeFileSync(join(OUT, `${id}.webp`), full.writeToBuffer('.webp', { Q: 82, keep: 'none' }))
     const thumb = vips.Image.thumbnailBuffer(buf, 640, { height: 640, size: 'down' })

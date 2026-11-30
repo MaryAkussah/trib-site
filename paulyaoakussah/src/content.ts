@@ -13,34 +13,101 @@ import photoManifest from './photos.json'
 export const person = {
   fullName: 'Paul Yao Akussah',
   firstName: 'Paul',
-  born: '[Date of birth]',
-  passed: '[Date of passing]',
-  /** Short line shown under the name, e.g. "Beloved husband, father & friend" */
-  epithet: '[Beloved husband, father, grandfather & friend]',
+  nickname: 'Pauluvi',
+  /** All the names family and friends called him (first one is the main nickname). */
+  nicknames: ['Pauluvi', 'Uncle Paul', 'Papa Pee', 'Uncle Pee', 'Pauleee Pawpaw'],
+  born: '26 January 1967',
+  passed: '17 November 2024',
+  /** ISO dates for search engines */
+  bornISO: '1967-01-26',
+  passedISO: '2024-11-17',
+  birthPlace: 'Hohoe, Ghana',
+  age: 57,
+  epithet: 'Loving father, devoted Catholic & generous friend',
   quote: {
-    text: 'Those we love never truly leave us. They live on in the kindness they showed, the comfort they brought, and the love they shared.',
-    attribution: '',
+    text: 'Blessed are the dead who die in the Lord from henceforth… that they may rest from their labours, and their works do follow them.',
+    attribution: 'Revelation 14:13',
   },
 }
 
-export const lifeStory: string[] = [
-  `[Opening paragraph — where and when Paul was born, his parents, and the family and community he grew up in. A sentence or two about what he was like as a child.]`,
-  `[His education and the early years of his working life. The career, trade or calling he gave himself to, and what colleagues remember about how he worked.]`,
-  `[Family — how he met his wife, the children and grandchildren who carry his name, and the kind of husband, father and grandfather he was.]`,
-  `[Faith, community and passions — church, associations, hobbies, the music he loved, the jokes he told, the advice he always gave.]`,
-  `[Closing paragraph — the legacy he leaves behind and how he would want to be remembered.]`,
+export type StoryChapter = { heading: string; paragraphs: string[] }
+
+/** From the funeral brochure biography. */
+export const lifeStory: StoryChapter[] = [
+  {
+    heading: 'Early Life',
+    paragraphs: [
+      `Paul Yao Akussah, fondly known as Pauluvi to family members, was a remarkable individual whose life journey encompassed compassion, resilience and perseverance.`,
+      `He was born on the 26th of January, 1967 at Hohoe to Mr. Michael Komla Akussah and Mrs. Mary Immaculata Kafe-Akussah, both of blessed memory. He was the seventh and last born of his mother, and one among many siblings.`,
+    ],
+  },
+  {
+    heading: 'Christian Life',
+    paragraphs: [
+      `Paul was baptised into the Roman Catholic Church on the 5th of February 1967 at the Holy Rosary Church, Hohoe. He received his First Holy Communion on the 1st of May 1977 and his Confirmation on the 24th of December 1978, all at the Holy Rosary Catholic Church, Hohoe.`,
+      `Paul worshipped at several Catholic churches as he changed location. In his later years he joined the St. Dominic Catholic Church, Mallam, where he remained until his passing.`,
+    ],
+  },
+  {
+    heading: 'Education & Work',
+    paragraphs: [
+      `He began his elementary education at the Hohoe L/A Market Site School in 1972, until 1981 when he moved to Tema to live with his senior brother, Prosper. There he continued his middle school education and was awarded the Middle School Leaving Certificate on completion.`,
+      `He was admitted to the Tema Technical Vocational Institute to undertake an engineering programme, but his desire to do business saw him leave school after two years to start his own business, despite his tender age.`,
+      `He started out at the Tema Port, carting goods for importers and traders. In 1991 he moved to Lagos and stayed briefly with his brother Augustine while engaging in poultry farming. Along the way he took up engineering work with a Russian firm in Lagos, which continued until 1995, when he decided to return to his business ambitions.`,
+      `He engaged in cross-border trade with other African countries while doing business in Ghana. Paul travelled a great deal during this time and eventually decided to settle in Accra. Between 1997 and 1998 he stayed with his sister Happy, later living on his own at Kwashieman, Hong Kong and Kwashiebu, and finally at Mallam in 2007, where he lived until his death.`,
+    ],
+  },
+  {
+    heading: 'Family Life',
+    paragraphs: [
+      `During his business travels between Lagos and Accra, he met Madam Christine Sobeng, with whom he had five children. He later married Madam Esther Tetteh, and they had three children together. In all, Paul left behind twelve children and one grandchild.`,
+      `Paul was loving and caring. He extended his generosity to all who needed his help, and he had so many friends who admired his humble nature and stood by him until his passing.`,
+    ],
+  },
+  {
+    heading: 'Final Years',
+    paragraphs: [
+      `In 2012 he faced serious health challenges which took him in and out of hospital. Even though he did not recover fully, he moved on with his life until that fateful day — the 17th of November, 2024 — when he suddenly passed on to eternity at the age of 57.`,
+    ],
+  },
 ]
 
 export type Milestone = { year: string; title: string; text: string }
 
 export const timeline: Milestone[] = [
-  { year: '[Year]', title: 'Born', text: '[Place of birth, parents]' },
-  { year: '[Year]', title: 'Education', text: '[Schools attended, achievements]' },
-  { year: '[Year]', title: 'Career begins', text: '[First role, organisation]' },
-  { year: '[Year]', title: 'Marriage', text: '[Spouse’s name, where they married]' },
-  { year: '[Year]', title: 'Family', text: '[Children, grandchildren]' },
-  { year: '[Year]', title: 'Service & community', text: '[Church, associations, honours]' },
-  { year: '[Year]', title: 'Called home', text: '[Peacefully, surrounded by family]' },
+  {
+    year: '1967',
+    title: 'Born at Hohoe',
+    text: '26 January, to Mr. Michael Komla Akussah and Mrs. Mary Immaculata Kafe-Akussah. Baptised on 5 February at the Holy Rosary Church, Hohoe.',
+  },
+  { year: '1972', title: 'School begins', text: 'Hohoe L/A Market Site School.' },
+  {
+    year: '1977 – 78',
+    title: 'Sacraments',
+    text: 'First Holy Communion (1 May 1977) and Confirmation (24 December 1978) at Holy Rosary, Hohoe.',
+  },
+  {
+    year: '1981',
+    title: 'Moves to Tema',
+    text: 'Lives with his brother Prosper, completes middle school, then studies engineering at Tema Technical Vocational Institute before starting business at the Tema Port.',
+  },
+  {
+    year: '1991',
+    title: 'Lagos',
+    text: 'Poultry farming, then engineering works with a Russian firm.',
+  },
+  {
+    year: '1995',
+    title: 'Back to business',
+    text: 'Cross-border trade between Ghana and other African countries.',
+  },
+  { year: '1997', title: 'Settles in Accra', text: 'Kwashieman, Hong Kong and Kwashiebu.' },
+  {
+    year: '2007',
+    title: 'Home at Mallam',
+    text: 'His home for the rest of his life; a member of St. Dominic Catholic Church, Mallam.',
+  },
+  { year: '2024', title: 'Called home', text: '17 November, aged 57. Survived by twelve children and one grandchild.' },
 ]
 
 /**
@@ -63,7 +130,7 @@ export type Photo = {
 
 type ManifestEntry = Omit<Photo, 'src' | 'thumb'> & { source: string }
 
-const allPhotos: Photo[] = (photoManifest as ManifestEntry[]).map((p) => ({
+export const allPhotos: Photo[] = (photoManifest as ManifestEntry[]).map((p) => ({
   ...p,
   src: `/photos/${p.id}.webp`,
   thumb: `/photos/${p.id}-thumb.webp`,
@@ -81,42 +148,19 @@ export const photoCount = allPhotos.length
 /** SEARCH ENGINES & SHARING */
 export const site = {
   /** The public address once the site is live, no trailing slash. */
-  url: 'https://paulyaoakussah.com',
-  title: `${person.fullName} — In Loving Memory | Tribute & Funeral Arrangements`,
-  description: `Celebrating the life of ${person.fullName}. Read his life story and tributes from family and friends, view photos, and find funeral and memorial service details.`,
+  url: 'https://paulyaoakussah.vercel.app',
+  title: `${person.fullName} (1967 – 2024) — In Loving Memory`,
+  description: `Remembering ${person.fullName} — fondly known as ${person.nicknames.join(", ")} — born 26 January 1967 at Hohoe, Ghana, and called home on 17 November 2024. His life story, faith, family and photos.`,
 }
 
 export type Tribute = { from: string; relation: string; message: string }
 
-export const tributes: Tribute[] = [
-  {
-    from: '[Name]',
-    relation: 'Wife',
-    message:
-      '[A tribute from his wife. Memories of their years together, what she will miss most, and a final word of farewell.]',
-  },
-  {
-    from: '[Name]',
-    relation: 'Children',
-    message:
-      '[A tribute from his children. The lessons Daddy taught, the way he showed up, the things they will carry forward.]',
-  },
-  {
-    from: '[Name]',
-    relation: 'Grandchildren',
-    message: '[A tribute from his grandchildren. Stories, sweets, sayings — the grandpa only they knew.]',
-  },
-  {
-    from: '[Name]',
-    relation: 'Siblings',
-    message: '[A tribute from his brothers and sisters, remembering the boy and the man.]',
-  },
-  {
-    from: '[Name]',
-    relation: 'Friends & colleagues',
-    message: '[A tribute from friends, church members or colleagues on the impact he had on them.]',
-  },
-]
+/**
+ * Add tributes here — the Tributes section appears automatically once
+ * there is at least one. Example:
+ *   { from: 'Esther Tetteh', relation: 'Wife', message: 'Paul, …' },
+ */
+export const tributes: Tribute[] = []
 
 export type ServiceEvent = {
   title: string
@@ -128,32 +172,19 @@ export type ServiceEvent = {
   link?: { label: string; href: string }
 }
 
-export const services: ServiceEvent[] = [
-  {
-    title: 'Wake-keeping',
-    date: '[Day, date]',
-    time: '[Time]',
-    venue: '[Venue]',
-    address: '[Address, town]',
-  },
-  {
-    title: 'Burial Service',
-    date: '[Day, date]',
-    time: '[Time]',
-    venue: '[Church / venue]',
-    address: '[Address, town]',
-    link: { label: 'Watch the livestream', href: '#' },
-  },
-  {
-    title: 'Thanksgiving Service',
-    date: '[Day, date]',
-    time: '[Time]',
-    venue: '[Church]',
-    address: '[Address, town]',
-  },
-]
+/**
+ * Funeral / memorial events — the section appears automatically once
+ * there is at least one (e.g. an anniversary mass). Example:
+ *   { title: 'Anniversary Mass', date: 'Sunday, 16 November 2025', time: '9:00 am',
+ *     venue: 'St. Dominic Catholic Church', address: 'Mallam, Accra' },
+ */
+export const services: ServiceEvent[] = []
 
 /** Where "Share a memory" messages are sent. Leave empty to hide the section. */
-export const memoryEmail = '[family-email@example.com]'
+export const memoryEmail = ''
 
-export const footerNote = 'Forever in our hearts.'
+/** Closing farewell lines from the brochure (shown in the footer). */
+export const farewell = {
+  ewe: 'Paul, xede nyuieee!',
+  english: 'The good Lord be ahead of you!',
+}
