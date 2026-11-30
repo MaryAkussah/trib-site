@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { Fragment, useCallback, useEffect, useState, type CSSProperties, type SyntheticEvent } from 'react'
 import {
   person,
   lifeStory,
@@ -150,18 +150,26 @@ function PhotoTile({
   )
 }
 
+const pad2 = (n: number) => String(n).padStart(2, '0')
+
 function Lightbox({
   photos,
   index,
+  dir,
   onClose,
   onStep,
+  onJump,
 }: {
   photos: Photo[]
   index: number
+  dir: number
   onClose: () => void
   onStep: (d: number) => void
+  onJump: (i: number) => void
 }) {
   const photo = photos[index]
+  const [touchX, setTouchX] = useState<number | null>(null)
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -176,58 +184,137 @@ function Lightbox({
     }
   }, [onClose, onStep])
 
+  // keep the active thumbnail in view
+  useEffect(() => {
+    document.querySelector('.lightbox__thumb.is-active')?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [index])
+
+  const stop = (e: SyntheticEvent) => e.stopPropagation()
+
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={onClose}>
-      <button type="button" className="lightbox__close" aria-label="Close" onClick={onClose}>
-        ×
-      </button>
-      <button
-        type="button"
-        className="lightbox__nav lightbox__nav--prev"
-        aria-label="Previous photo"
-        onClick={(e) => {
-          e.stopPropagation()
-          onStep(-1)
-        }}
-      >
-        ‹
-      </button>
-      <figure onClick={(e) => e.stopPropagation()}>
-        <img src={photo.src} alt={altFor(photo, index)} />
-        <figcaption>
-          {photo.caption}
-          <span className="lightbox__count">
-            {index + 1} / {photos.length}
-          </span>
-        </figcaption>
-      </figure>
-      <button
-        type="button"
-        className="lightbox__nav lightbox__nav--next"
-        aria-label="Next photo"
-        onClick={(e) => {
-          e.stopPropagation()
-          onStep(1)
-        }}
-      >
-        ›
-      </button>
+    <div
+      className="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Photo viewer"
+      onClick={onClose}
+      onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (touchX === null) return
+        const dx = e.changedTouches[0].clientX - touchX
+        if (Math.abs(dx) > 50) onStep(dx < 0 ? 1 : -1)
+        setTouchX(null)
+      }}
+    >
+      <div className="lightbox__top" onClick={stop}>
+        <span className="lightbox__count">
+          {pad2(index + 1)} <span>/ {pad2(photos.length)}</span>
+        </span>
+        <button type="button" className="lightbox__close" aria-label="Close" onClick={onClose}>
+          ×
+        </button>
+      </div>
+
+      <div className="lightbox__stage">
+        <button
+          type="button"
+          className="lightbox__nav lightbox__nav--prev"
+          aria-label="Previous photo"
+          onClick={(e) => {
+            stop(e)
+            onStep(-1)
+          }}
+        >
+          ‹
+        </button>
+        <figure key={index} className={`lightbox__figure ${dir > 0 ? 'from-right' : dir < 0 ? 'from-left' : 'zoom'}`} onClick={stop}>
+          <img src={photo.src} alt={altFor(photo, index)} />
+          {photo.caption && <figcaption>{photo.caption}</figcaption>}
+        </figure>
+        <button
+          type="button"
+          className="lightbox__nav lightbox__nav--next"
+          aria-label="Next photo"
+          onClick={(e) => {
+            stop(e)
+            onStep(1)
+          }}
+        >
+          ›
+        </button>
+      </div>
+
+      <div className="lightbox__strip" onClick={stop}>
+        {photos.map((p, i) => (
+          <button
+            key={p.id}
+            type="button"
+            className={`lightbox__thumb ${i === index ? 'is-active' : ''}`}
+            aria-label={`Photo ${i + 1}`}
+            aria-current={i === index}
+            onClick={() => onJump(i)}
+          >
+            <img src={p.thumb} alt="" loading="lazy" />
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
 
 /** Full-screen photo viewer state for a given list of photos. */
 function useViewer(photos: Photo[]) {
-  const [index, setIndex] = useState<number | null>(null)
-  const open = (p: Photo) => setIndex(photos.indexOf(p))
+  const [state, setState] = useState<{ index: number; dir: number } | null>(null)
+  const open = (p: Photo) => setState({ index: photos.indexOf(p), dir: 0 })
   const step = useCallback(
-    (d: number) => setIndex((cur) => (cur === null ? cur : (cur + d + photos.length) % photos.length)),
+    (d: number) =>
+      setState((cur) => (cur === null ? cur : { index: (cur.index + d + photos.length) % photos.length, dir: d })),
     [photos.length],
   )
-  const close = useCallback(() => setIndex(null), [])
+  const jump = useCallback(
+    (i: number) => setState((cur) => (cur === null ? cur : { index: i, dir: i > cur.index ? 1 : i < cur.index ? -1 : 0 })),
+    [],
+  )
+  const close = useCallback(() => setState(null), [])
   const viewer =
-    index !== null && index >= 0 ? <Lightbox photos={photos} index={index} onClose={close} onStep={step} /> : null
+    state !== null && state.index >= 0 ? (
+      <Lightbox photos={photos} index={state.index} dir={state.dir} onClose={close} onStep={step} onJump={jump} />
+    ) : null
   return { open, viewer }
+}
+
+/** Gallery page: equal-size framed photo cards that rise in one by one. */
+function PhotoGrid({ photos, onOpen }: { photos: Photo[]; onOpen: (p: Photo) => void }) {
+  return (
+    <div className="pgrid">
+      {photos.map((p, i) => (
+        <figure key={p.id} className="pcard reveal" style={{ '--i': i % 4 } as CSSProperties}>
+          <button type="button" className="pcard__btn" onClick={() => onOpen(p)} aria-label={`View photo ${i + 1}`}>
+            <span className="pcard__photo">
+              <img
+                src={p.thumb}
+                alt={altFor(p, i)}
+                width={p.width}
+                height={p.height}
+                loading={i < 8 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+              <span className="pcard__zoom" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22">
+                  <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                  <path d="M16 16l4.5 4.5M11 8v6M8 11h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+              </span>
+            </span>
+            <figcaption className="pcard__label">
+              <span className="pcard__num">No. {pad2(i + 1)}</span>
+              {p.caption && <span className="pcard__caption">{p.caption}</span>}
+            </figcaption>
+          </button>
+        </figure>
+      ))}
+    </div>
+  )
 }
 
 function Nav({ page }: { page: Page }) {
@@ -523,11 +610,7 @@ function Gallery() {
         <Ornament />
       </header>
       <main className="section section--gallery">
-        <div className="gallery">
-          {allPhotos.map((p, i) => (
-            <PhotoTile key={p.id} photo={p} index={i} onOpen={open} />
-          ))}
-        </div>
+        <PhotoGrid photos={allPhotos} onOpen={open} />
         <div className="moments__more">
           <a className="btn btn--ghost" href="/">
             ← Back to his life story
